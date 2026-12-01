@@ -1,0 +1,42 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Archives OC Transpo GTFS-RT snapshots to S3 once a minute, 5:00-23:59 Ottawa time.
+
+Parameters:
+  OcKey:
+    Type: String
+    NoEcho: true
+
+Resources:
+  RawBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+
+  CollectorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: collector/
+      Handler: collector.lambda_handler
+      Runtime: python3.13
+      MemorySize: 128
+      Timeout: 50
+      Environment:
+        Variables:
+          OCPRIMARYKEY: !Ref OcKey
+          BUCKET: !Ref RawBucket
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref RawBucket
+      EventInvokeConfig:
+        MaximumRetryAttempts: 0
+      Events:
+        EveryMinute:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: cron(* 5-23 * * ? *)
+            ScheduleExpressionTimezone: America/Toronto
+
+Outputs:
+  BucketName:
+    Value: !Ref RawBucket
