@@ -1,4 +1,4 @@
-"""Polls OC Transpo's GTFS-RT feeds and archives each raw snapshot, to local disk or S3."""
+"""Polls OC Transpo's GTFS-RT trip updates feed and archives each raw snapshot, to local disk or S3."""
 import gzip
 import os
 import time
@@ -8,7 +8,6 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 FEEDS = {
     "tu": "https://nextrip-public-api.azure-api.net/octranspo/gtfs-rt-tp/beta/v1/TripUpdates",
-    "vp": "https://nextrip-public-api.azure-api.net/octranspo/gtfs-rt-vp/beta/v1/VehiclePositions",
 }
 
 try:
@@ -35,7 +34,7 @@ def poll_once(key, save):
     for feed, url in FEEDS.items():
         try:
             blob = gzip.compress(fetch(url, key))
-        except Exception as e:  # one failed feed shouldn't lose the other
+        except Exception as e:  # log and move on; the next scheduled run tries again
             print(f"{now:%H:%M:%S} {feed} failed: {e}")
             continue
         path = snapshot_path(feed, now)

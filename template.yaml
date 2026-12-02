@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Transform: AWS::Serverless-2016-10-31
-Description: Archives OC Transpo GTFS-RT snapshots to S3 once a minute, 5:00-23:59 Ottawa time.
+Description: Archives OC Transpo GTFS-RT trip updates to S3 every 2 minutes on weekday mornings (7:00-10:58 Ottawa), stopping for good after Fri Dec 4, 2026.
 
 Parameters:
   OcKey:
@@ -12,6 +12,12 @@ Resources:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
+    Properties:
+      LifecycleConfiguration:
+        Rules:
+          - Id: ExpireRawSnapshots
+            Status: Enabled
+            ExpirationInDays: 60
 
   CollectorFunction:
     Type: AWS::Serverless::Function
@@ -31,11 +37,12 @@ Resources:
       EventInvokeConfig:
         MaximumRetryAttempts: 0
       Events:
-        EveryMinute:
+        WeekdayMornings:
           Type: ScheduleV2
           Properties:
-            ScheduleExpression: cron(* 5-23 * * ? *)
+            ScheduleExpression: cron(0/2 7-10 ? * MON-FRI *)
             ScheduleExpressionTimezone: America/Toronto
+            EndDate: '2026-12-04T16:00:00.000Z'  # UTC; = Fri Dec 4, 11:00 Ottawa. No runs after this.
 
 Outputs:
   BucketName:
