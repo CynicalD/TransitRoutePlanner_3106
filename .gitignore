@@ -7,3 +7,4 @@ data/raw/
 .aws-sam/
 samconfig.toml
 .DS_Store
+tools/peek.py
