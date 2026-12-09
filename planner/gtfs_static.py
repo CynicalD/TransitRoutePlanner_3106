@@ -1,5 +1,5 @@
 #Checks our routes only, we don't need the whole city, and also for regular mornings and times. Trips that start between 6 am to 12pm
-#Also make platforms (like south keys A/B into one, cuz it's simpler)
+#Also make platforms (like south keys A/B into one, cuz it's simpler) To add more routes, add route id
 import csv
 import io
 import zipfile
@@ -21,7 +21,7 @@ def _rows(zf, name):
 
 
 def _active_services(zf, date):
-    """Service IDs running on date ('YYYYMMDD'), from calendar.txt plus its exceptions."""
+    #Service IDs running on date ('YYYYMMDD'), from calendar.txt plus its exceptions.
     weekday = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
     import datetime
     day = weekday[datetime.datetime.strptime(date, "%Y%m%d").weekday()]
@@ -34,7 +34,7 @@ def _active_services(zf, date):
 
 
 def build_extract(zip_path, out_csv, date, start="06:00:00", end="12:00:00"):
-    """Write every stop time of our routes' trips that start between start and end on date."""
+    #Write every stop time of our routes' trips that start between start and end on date.
     with zipfile.ZipFile(zip_path) as zf:
         services = _active_services(zf, date)
         trips = {t["trip_id"]: t for t in _rows(zf, "trips.txt")

@@ -1,4 +1,5 @@
 """Polls OC Transpo's GTFS-RT trip updates feed and archives each raw snapshot, to local disk or S3."""
+# raw snapshot only for one day for tests, rest in S3
 import gzip
 import os
 import time
