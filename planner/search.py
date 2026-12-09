@@ -130,23 +130,7 @@ def astar(tt, origin, goal, start_time, deadline, k=3):
 
     State: (station, time, last_trip). g = the clock time you reach the station. f = g + h(station).
     A state whose f is past the deadline is pruned: even the best case would be late.
-
-    TODO (Vedant): write the loop. It's the lecture's A*, with three differences:
-      - a node is a state (station, time, last_trip), and its g is simply `time`;
-      - don't stop at the first goal: keep going until k routes are found;
-      - never push a state whose f is past the deadline (pruning).
-
-    Each frontier entry is a tuple: (f, tiebreak, station, time, last_trip, path).
-    Inside the while loop:
-      1. Pop the entry with the smallest f:  f, _, station, time, last_trip, path = heapq.heappop(frontier)
-      2. Goal test: if station == goal, append Route(path) to found and `continue`.
-      3. Explored check: if (station, time, last_trip) is in explored, `continue`; otherwise add it.
-      4. Expand: for each leg in successors(tt, station, time, last_trip, goal):
-           f_next = leg.alight_time + h.get(leg.alight_station, INF)
-           skip the leg if f_next > deadline
-           else push (f_next, next(tiebreak), leg.alight_station, leg.alight_time, leg.trip_id, path + [leg])
-
-    Done when `python -m unittest -v` passes all 5 tests.
+    Unlike textbook A*, it doesn't stop at the first route: it keeps going until k are found.
     """
     h = min_ride_to(tt, goal)
     tiebreak = itertools.count()  # so heapq never has to compare two paths
@@ -155,7 +139,20 @@ def astar(tt, origin, goal, start_time, deadline, k=3):
     found = []
 
     while frontier and len(found) < k:
-        raise NotImplementedError("A* loop: follow steps 1-4 in the docstring")
+        f, _, station, time, last_trip, path = heapq.heappop(frontier)
+        if station == goal:
+            found.append(Route(path))
+            continue
+        state = (station, time, last_trip)
+        if state in explored:
+            continue
+        explored.add(state)
+        for leg in successors(tt, station, time, last_trip, goal):
+            f_next = leg.alight_time + h.get(leg.alight_station, INF)
+            if f_next > deadline:
+                continue  # pruned: even the best case is late
+            heapq.heappush(frontier, (f_next, next(tiebreak), leg.alight_station, leg.alight_time,
+                                      leg.trip_id, path + [leg]))
 
     return found
 
