@@ -7,11 +7,9 @@ def schedule_pick(candidates):
 
     Ties go to the route with fewer legs (fewer transfers). Returns None if there are no candidates.
     """
-    # TODO
-    # 1. If candidates is empty, return None.
-    # 2. Return the route with the smallest (route.arrival, len(route.legs)).
-    #    Hint: min() takes a key function, the same way sorted() does.
-    raise NotImplementedError("schedule_pick: follow steps 1-2")
+    if not candidates:
+        return None
+    return min(candidates, key=lambda route: (route.arrival, len(route.legs)))
 
 
 def expected_arrival(tt, route, avg_delay):
@@ -20,12 +18,11 @@ def expected_arrival(tt, route, avg_delay):
     avg_delay maps a route name to its average minutes late, e.g. {"Line 2": 1.5, "98": 3.0}.
     Transfers are checked as usual, so a late first bus can make you miss the second one.
     """
-    # TODO: one line. ride(tt, route, delays) in planner/simulate.py already rides a route through
-    #       a morning's delays and returns the arrival time. Call it with avg_delay as the delays.
-    raise NotImplementedError("expected_arrival: see the TODO")
+    return ride(tt, route, avg_delay)
 
 
 def average_delay_pick(tt, candidates, avg_delay):
     """The route with the earliest expected_arrival. Same tie rule and empty case as schedule_pick."""
-    # TODO: same as schedule_pick, but compare expected_arrival(tt, route, avg_delay) instead of route.arrival.
-    raise NotImplementedError("average_delay_pick: see schedule_pick")
+    if not candidates:
+        return None
+    return min(candidates, key=lambda route: (expected_arrival(tt, route, avg_delay), len(route.legs)))
