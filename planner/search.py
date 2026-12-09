@@ -1,6 +1,7 @@
 """Finds candidate routes on the scheduled timetable with A* search."""
 import heapq
 import itertools
+import string
 from dataclasses import dataclass
 
 from planner.gtfs_static import to_minutes
@@ -38,8 +39,8 @@ class Route:
         return tuple((leg.route, leg.alight_station) for leg in self.legs)
 
     def describe(self, timetable):
-        parts = [f"{leg.route} {clock(leg.board_time)} {timetable.names[leg.board_station].title()}"
-                 f" → {clock(leg.alight_time)} {timetable.names[leg.alight_station].title()}"
+        parts = [f"{leg.route} {clock(leg.board_time)} {timetable.name(leg.board_station)}"
+                 f" → {clock(leg.alight_time)} {timetable.name(leg.alight_station)}"
                  for leg in self.legs]
         return " | ".join(parts)
 
@@ -74,6 +75,10 @@ class Timetable:
                 self.departures.setdefault(station, []).append((dep, trip_id, i))
         for deps in self.departures.values():
             deps.sort()
+
+    def name(self, station):
+        """Readable station name: "MOONEY'S BAY" -> "Mooney's Bay" (str.title() would give "Mooney'S")."""
+        return string.capwords(self.names[station])
 
     def station_id(self, name):
         for station, station_name in self.names.items():

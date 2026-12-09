@@ -14,9 +14,12 @@ from planner.simulate import p_on_time
 GOAL = "CARLETON"
 
 
-def short(route):
-    """'98 → 48' style summary of a route."""
-    return " → ".join(leg.route for leg in route.legs)
+def short(tt, route):
+    """'98 → Billings Bridge → 48' style summary: the routes and where you change."""
+    parts = [route.legs[0].route]
+    for leg in route.legs[1:]:
+        parts += [tt.name(leg.board_station), leg.route]
+    return " → ".join(parts)
 
 
 def main():
@@ -29,10 +32,13 @@ def main():
     args = parser.parse_args()
 
     tt = Timetable(load_extract("data/static/timetable.csv"))
-    origin = args.origin if args.origin in tt.names else tt.station_id(args.origin)
+    try:
+        origin = args.origin if args.origin in tt.names else tt.station_id(args.origin)
+    except KeyError:
+        parser.error(f"unknown station or stop ID {args.origin!r}")
     start, deadline = to_minutes(args.leave_after + ":00"), to_minutes(args.deadline + ":00")
     candidates = find_candidates(tt, origin, tt.station_id(GOAL), start, deadline, k=4)
-    print(f"{tt.names[origin].title()} → Carleton, leaving after {args.leave_after}, class at {args.deadline}")
+    print(f"{tt.name(origin)} → Carleton, leaving after {args.leave_after}, class at {args.deadline}")
     if not candidates:
         print("No route reaches Carleton by then.")
         return
@@ -52,9 +58,9 @@ def main():
 
     schedule = schedule_pick(candidates)
     average = average_delay_pick(tt, candidates, average_delays(history))
-    print(f"\nOur pick:              {short(scored[0][1])} ({scored[0][0]:.0%})")
-    print(f"Schedule planner:      {short(schedule)} ({chance[id(schedule)]:.0%})")
-    print(f"Average-delay planner: {short(average)} ({chance[id(average)]:.0%})")
+    print(f"\nOur pick:              {short(tt, scored[0][1])} ({scored[0][0]:.0%})")
+    print(f"Schedule planner:      {short(tt, schedule)} ({chance[id(schedule)]:.0%})")
+    print(f"Average-delay planner: {short(tt, average)} ({chance[id(average)]:.0%})")
 
 
 if __name__ == "__main__":
