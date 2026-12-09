@@ -1,0 +1,7 @@
+Trip,schedule,average delay,ours
+"South Keys 08:00, class 08:35",0.9115,0.9115,0.919
+"South Keys 09:30, class 10:05",0.9025,0.9025,0.925
+"South Keys 11:00, class 11:35",0.9115,0.9115,0.9295
+"Parliament 08:00, class 08:35",0.8645,0.8645,0.902
+All trips,0.8975,0.8975,0.918875
+"All trips, alert mornings only",0.46099999999999997,0.46099999999999997,0.632
